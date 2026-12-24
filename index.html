@@ -154,3 +154,81 @@ function update(){
   const aA=ents.filter(e=>e.tm=='A'&&!e.dead).length,bA=ents.filter(e=>e.tm=='B'&&!e.dead).length,cA=ents.filter(e=>e.tm=='3RD'&&!e.dead).length;
   document.getElementById('ca').innerText=aA;document.getElementById('cb').innerText=bA;document.getElementById('cc').innerText=cA;
   document.getElementById('kl').innerText=kills;document.getElementById('zn').innerText=zone.t;
+document.getElementById('ca').innerText=aA.length;
+document.getElementById('kl').innerText=me?me.kl:0;
+if(me&&me.dead&&!gameOver){gameOver=true;setTimeout(()=>{alert("ELIMINATED! Kills: "+me.kl);location.reload();},1000);}
+if(aA.length===1&&me&&!me.dead&&!gameOver){gameOver=true;setTimeout(()=>{alert("BOOYAH! WINNER! Kills: "+me.kl);location.reload();},1000);}
+}
+
+function draw(){
+ctx.clearRect(0,0,cnv.width,cnv.height);
+if(!me)return;
+ctx.save();
+ctx.translate(cnv.width/2-me.x,cnv.height/2-me.y);
+
+// Ground & Safe Zone
+ctx.fillStyle='#2a3b22';
+ctx.fillRect(0,0,MAP,MAP);
+ctx.strokeStyle='#ff3333';
+ctx.lineWidth=8;
+ctx.beginPath();ctx.arc(zone.x,zone.y,zone.r,0,Math.PI*2);ctx.stroke();
+
+// Loots
+loots.forEach(l=>{
+ctx.fillStyle='#ffd700';
+ctx.fillRect(l.x-10,l.y-10,20,20);
+});
+
+// Gloo Walls
+walls.forEach(w=>{
+ctx.fillStyle='#00d2ff';
+ctx.fillRect(w.x-25,w.y-8,50,16);
+});
+
+// Vehicles
+if(typeof cars!=='undefined')cars.forEach(c=>{
+ctx.fillStyle='#e67e22';
+ctx.fillRect(c.x-25,c.y-15,50,30);
+});
+
+// Players & Bots
+ents.forEach(e=>{
+if(e.dead)return;
+ctx.save();
+ctx.translate(e.x,e.y);
+ctx.rotate(e.ang||0);
+ctx.fillStyle=e.pl?'#00ff88':(e.tm==='A'?'#3498db':'#e74c3c');
+ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#222';
+ctx.fillRect(10,-4,18,8);
+ctx.restore();
+
+// Health Bar
+ctx.fillStyle='#000';ctx.fillRect(e.x-20,e.y-28,40,5);
+ctx.fillStyle='#2ecc71';ctx.fillRect(e.x-20,e.y-28,40*(Math.max(0,e.hp)/100),5);
+});
+
+// Bullets & Bombs
+ctx.fillStyle='#ffff00';
+bul.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fill();});
+ctx.fillStyle='#ff4500';
+bombs.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,7,0,Math.PI*2);ctx.fill();});
+
+ctx.restore();
+}
+
+function loop(){
+if(typeof playing!=='undefined'&&playing){update();draw();}
+requestAnimationFrame(loop);
+}
+
+window.addEventListener('load',()=>{
+const ld=document.getElementById('loading')||document.querySelector('.loader')||document.getElementById('splash');
+if(ld)ld.style.display='none';
+const lb=document.getElementById('lobby');
+if(lb)lb.style.display='flex';
+loop();
+});
+</script>
+</body>
+  </html>
